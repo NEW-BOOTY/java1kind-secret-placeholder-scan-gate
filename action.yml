@@ -1,0 +1,71 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+name: JAVA1KIND Secret & Placeholder Scan Gate
+description: >-
+  Offline scan for likely secrets, unfinished placeholders, and risky config.
+  Matched values are never printed. No account, token, or network access.
+author: JAVA1KIND
+branding:
+  icon: eye-off
+  color: yellow
+inputs:
+  paths:
+    description: Newline or comma separated file globs to scan.
+    required: true
+  fail-on:
+    description: "Fail threshold: secret, any, or never."
+    required: false
+    default: secret
+  max-file-size-kb:
+    description: Skip files larger than this many kilobytes.
+    required: false
+    default: "1024"
+  allowlist:
+    description: Newline/comma separated path globs to skip and/or rule IDs to suppress.
+    required: false
+    default: ""
+  ignore-file:
+    description: Ignore file path (path globs, or rule-id:path-glob lines).
+    required: false
+    default: .java1kind-scan-ignore
+  report-output:
+    description: Where to write the JSON scan report.
+    required: false
+    default: scan-report.json
+outputs:
+  result:
+    description: pass or fail.
+    value: ${{ steps.gate.outputs.result }}
+  secret-count:
+    description: Number of secret findings.
+    value: ${{ steps.gate.outputs.secret-count }}
+  placeholder-count:
+    description: Number of placeholder findings.
+    value: ${{ steps.gate.outputs.placeholder-count }}
+  config-risk-count:
+    description: Number of config-risk findings.
+    value: ${{ steps.gate.outputs.config-risk-count }}
+  report-path:
+    description: Path of the written JSON report.
+    value: ${{ steps.gate.outputs.report-path }}
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MAX_FILE_SIZE_KB: ${{ inputs.max-file-size-kb }}
+        INPUT_ALLOWLIST: ${{ inputs.allowlist }}
+        INPUT_IGNORE_FILE: ${{ inputs.ignore-file }}
+        INPUT_REPORT_OUTPUT: ${{ inputs.report-output }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/src/scan.py" \
+          --workspace "$GITHUB_WORKSPACE" \
+          --paths "$INPUT_PATHS" \
+          --fail-on "$INPUT_FAIL_ON" \
+          --max-file-size-kb "$INPUT_MAX_FILE_SIZE_KB" \
+          --allowlist "$INPUT_ALLOWLIST" \
+          --ignore-file "$INPUT_IGNORE_FILE" \
+          --report-output "$INPUT_REPORT_OUTPUT"
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

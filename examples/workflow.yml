@@ -1,0 +1,26 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+# Example consumer workflow. Replace <publisher> at Marketplace publication.
+name: Secret and placeholder scan
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <publisher>/java1kind-secret-placeholder-scan-gate@v1
+        id: scan
+        with:
+          paths: |
+            src/**
+            config/**
+          fail-on: secret
+          allowlist: |
+            tests/fixtures/**
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-report
+          path: ${{ steps.scan.outputs.report-path }}
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

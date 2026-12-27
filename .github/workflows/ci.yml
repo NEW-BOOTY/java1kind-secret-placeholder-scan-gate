@@ -1,0 +1,19 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Self-test the Action from this repository
+        uses: ./
+        with:
+          paths: |
+            tests/fixtures/clean.txt
+          fail-on: any
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

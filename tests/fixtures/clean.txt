@@ -1,0 +1,1 @@
+Clean fixture file for the scan gate self-test. No secrets, no placeholders.
